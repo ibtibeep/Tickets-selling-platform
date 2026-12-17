@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rewind Cinema – Tickets</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--green:#14301f;--green2:#1d3a2a;--cream:#f4efe1;--ivory:#faf6ea;--navy:#17233b;--wine:#6b1d2a;--brass:#b08d3c;--ink:#1e1b16}
+*{box-sizing:border-box}
+body{margin:0;background:var(--green);color:var(--cream);font-family:'Libre Baskerville',Georgia,'Times New Roman',serif;line-height:1.65;
+background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 6px),repeating-linear-gradient(-45deg,rgba(0,0,0,.08) 0 2px,transparent 2px 6px)}
+h1,h2,h3,.logo,.tag,.price,.stub,.stat b{font-family:'Playfair Display',Georgia,serif;font-weight:700}
+h1{font-size:2.2rem;margin:.4em 0 .1em;font-weight:500;font-style:italic}
+header{background:var(--green2);border-bottom:1px solid var(--brass)}
+.marquee{max-width:1000px;margin:0 auto;padding:18px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.logo{font-size:clamp(1.5rem,4.5vw,2.3rem);color:var(--brass);cursor:pointer;font-style:italic;font-weight:500;border:1px solid var(--brass);padding:4px 18px;outline:1px solid var(--brass);outline-offset:3px;margin:4px}
+nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.btn{background:var(--wine);color:var(--cream);border:1px solid var(--brass);padding:8px 18px;cursor:pointer;font:700 .85rem 'Libre Baskerville',Georgia,serif}
+button:hover{background:var(--brass);color:var(--green)}
+button.alt{background:transparent;color:var(--cream)}
+button.alt:hover{background:var(--cream);color:var(--green)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.logo:focus-visible,.dvd:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+.bulbs{height:5px;border-top:1px solid var(--brass);border-bottom:1px solid var(--brass)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:28px;margin-top:20px}
+.dvd{background:var(--ivory);border:1px solid var(--brass);padding:8px;position:relative;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45);transition:transform .15s}
+.dvd:hover{transform:translateY(-3px)}
+.poster{aspect-ratio:2/3;background:linear-gradient(160deg,var(--navy),var(--green2));display:flex;align-items:flex-end;padding:12px;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:1.3rem;color:var(--brass);background-size:cover;background-position:center;border:1px solid var(--ink)}
+.dvd .info{background:var(--ivory);color:var(--ink);padding:10px 4px 4px;text-align:center}
+.dvd .info b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:1.05rem}
+.tag{display:inline-block;border:1px solid var(--wine);color:var(--wine);font-size:.72rem;padding:0 8px;margin:4px 3px 0 0;font-weight:400;font-style:italic}
+.price{color:var(--wine)}
+.panel{background:var(--ivory);color:var(--ink);padding:24px;border:1px solid var(--brass);outline:1px solid var(--brass);outline-offset:-7px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.panel h2,.panel h3{margin-top:0;color:var(--green)}
+label{display:block;margin:12px 0 4px;font-weight:700;font-size:.9rem}
+input,select,textarea{width:100%;padding:8px;border:1px solid var(--ink);background:#fffdf6;font:inherit;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.detail{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:28px}
+@media(max-width:700px){.detail,.row{grid-template-columns:1fr}}
+.ticket{background:var(--ivory);color:var(--ink);display:flex;border:1px solid var(--brass);outline:1px solid var(--brass);outline-offset:-5px;margin:16px 0}
+.ticket .main{flex:1;padding:14px 20px}
+.ticket .stub{width:110px;background:var(--wine);color:var(--cream);padding:12px;text-align:center;border-left:1px dashed var(--brass);font-size:.85rem;display:flex;flex-direction:column;justify-content:center}
+.ticket h3{margin:0;color:var(--green)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:6px;border-bottom:1px solid #cdbf98;text-align:left}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.stat{background:var(--green2);color:var(--brass);padding:10px 18px;border:1px solid var(--brass)}
+.stat b{display:block;font-size:1.4rem}
+.msg{padding:8px 14px;margin:10px 0;border:1px solid var(--brass);background:var(--cream);color:var(--ink)}
+.msg.err{background:#ecc9c4;border-color:var(--wine)}
+.muted{opacity:.78;font-size:.9rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.logo{background:linear-gradient(180deg,#ead690,#b08d3c 55%,#7d5f1f);-webkit-background-clip:text;background-clip:text;color:transparent;padding:4px 22px}
+.hero{display:grid;grid-template-columns:1.2fr minmax(0,300px);gap:40px;align-items:center;padding:36px 28px;margin:6px 0 10px;border:1px solid var(--brass);outline:1px solid var(--brass);outline-offset:-8px;background:radial-gradient(ellipse at 20% 0%,#2c5a40 0%,var(--green2) 55%,#0f2418 100%);box-shadow:0 12px 40px rgba(0,0,0,.5);animation:rise .9s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.crest{width:64px;height:64px;display:block;margin-bottom:10px}
+.hero .kicker{font-style:italic;color:#d9c48a;margin:0}
+.hero h2{font-size:clamp(2rem,5.5vw,3.6rem);line-height:1.08;margin:.15em 0 .25em;font-weight:500;font-style:italic;background:linear-gradient(180deg,#f3e2a5,#b08d3c 60%,#8a6a22);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:46ch}
+.hero .frame{background:var(--ivory);padding:10px;border:1px solid var(--brass);box-shadow:0 14px 30px rgba(0,0,0,.55)}
+.hero .frame .poster{font-size:1.6rem}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:24px 18px}}
+.divider{display:flex;align-items:center;gap:14px;margin:34px 0 4px;color:var(--brass)}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--brass),transparent)}
+.divider span{width:9px;height:9px;background:var(--brass);transform:rotate(45deg)}
+.divider h1{margin:0;font-size:1.7rem;color:var(--cream)}
+.dvd:hover{box-shadow:0 0 0 1px var(--brass),0 12px 28px rgba(0,0,0,.6)}
+.dvd .info::after{content:"Reserve seats";display:block;font-size:.78rem;font-style:italic;color:var(--brass);margin-top:4px}
+.dvd .info{background:var(--ivory)}
+.ticket::before,.ticket::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:var(--green);right:99px;border:1px solid var(--brass)}
+.ticket{position:relative}
+.ticket::before{top:-11px}.ticket::after{bottom:-11px}
+footer.foot{border-top:1px solid var(--brass);background:var(--green2);text-align:center;padding:26px 16px;font-style:italic;color:#d9c48a}
+footer.foot b{font-family:'Playfair Display',Georgia,serif;color:var(--brass);font-size:1.2rem;font-weight:500}
+</style>
+</head>
+<body>
+<header>
+  <div class="bulbs"></div>
+  <div class="marquee">
+    <div class="logo" id="home" tabindex="0" role="link">Rewind Cinema</div>
+    <nav id="nav"></nav>
+  </div>
+  <div class="bulbs"></div>
+</header>
+<main id="app"></main>
+<footer class="foot"><b>Rewind Cinema</b><br>Members' picture house. Doors open one hour before every screening.</footer>
+
+<script>
+// ---------- Storage helpers (localStorage = simulated database) ----------
+
+const KEY='rewind_v2';
+const SLOTS=['14:00','17:00','20:30'];
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.movies)return d}catch(e){}
+  return seed();
+}
+function seed(){
+  return{
+    movies:[
+      {id:1,title:'The Lion King',price:600,duration:88,genres:['Animation', 'Family'],desc:'A young lion prince flees his kingdom after a family tragedy, then must return to claim his place.',poster:''},
+      {id:2,title:'Jurassic Park',price:700,duration:127,genres:['Sci-Fi', 'Adventure'],desc:'An island park of living dinosaurs turns deadly when the security systems fail.',poster:''},
+      {id:3,title:'The Matrix',price:700,duration:136,genres:['Sci-Fi', 'Action'],desc:'A hacker learns that his everyday world is a simulation and joins a rebellion against its masters.',poster:''},
+      {id:4,title:'Goodfellas',price:750,duration:145,genres:['Crime', 'Drama'],desc:'The rise and fall of a young man inside a New York mob family, told over three decades.',poster:''},
+      {id:5,title:'Forrest Gump',price:650,duration:142,genres:['Drama', 'Romance'],desc:'A kind-hearted man with a low IQ drifts through major moments of American history.',poster:''},
+      {id:6,title:'Pulp Fiction',price:750,duration:154,genres:['Crime', 'Drama'],desc:"Interlocking stories of hitmen, a boxer and a gangster's wife in Los Angeles.",poster:''},
+      {id:7,title:'Titanic',price:800,duration:194,genres:['Romance', 'Drama'],desc:'A young artist and a society girl fall in love aboard the doomed ocean liner.',poster:''},
+      {id:8,title:'The Shawshank Redemption',price:650,duration:142,genres:['Drama'],desc:'A banker jailed for a crime he denies finds hope and friendship inside prison walls.',poster:''}
+    ],
+    users:[{id:1,name:'Admin',email:'admin@rewind.dz',pass:'admin123',role:'admin'}],
+    tickets:[],nextMovie:9,nextUser:2,nextTicket:1
+  };
+}
+let db=load();
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){flash('Storage is full. Use a smaller poster image.',true)}
+}
+let session=null;try{session=JSON.parse(sessionStorage.getItem('rewind_user'))}catch(e){}
+let view='catalog',current=null,note=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n.toLocaleString('en-US')+' DZD';
+function flash(text,err){note={text,err};render()}
+function go(v,m){view=v;current=m||null;note=null;render();window.scrollTo(0,0)}
+function msg(){const n=note;note=null;return n?`<div class="msg ${n.err?'err':''}" role="alert">${esc(n.text)}</div>`:''}
+
+// ---------- Shell ----------
+$('#home').onclick=()=>go('catalog');
+$('#home').onkeydown=e=>{if(e.key==='Enter')go('catalog')};
+function renderNav(){
+  let h='<button class="alt" data-go="catalog">Now showing</button>';
+  if(!session)h+='<button class="alt" data-go="login">Log in</button><button data-go="register">Create account</button>';
+  else{
+    if(session.role==='admin')h+='<button class="alt" data-go="admin">Admin</button>';
+    else h+='<button class="alt" data-go="tickets">My tickets</button>';
+    h+=`<span class="muted">${esc(session.name)}</span><button data-act="logout">Log out</button>`;
+  }
+  $('#nav').innerHTML=h;
+  $('#nav').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  const lo=$('#nav [data-act=logout]');if(lo)lo.onclick=()=>{session=null;sessionStorage.removeItem('rewind_user');go('catalog')};
+}
+
+// ---------- Views ----------
+function posterStyle(m){return m.poster?`style="background-image:url('${m.poster}')"`:''}
+function viewCatalog(){
+  const f=db.movies[db.movies.length-1];
+  const cards=db.movies.map(m=>`<article class="dvd" tabindex="0" data-id="${m.id}">
+    <div class="poster" ${posterStyle(m)}>${m.poster?'':esc(m.title)}</div>
+    <div class="info"><b>${esc(m.title)}</b>${m.genres.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}
+    <div class="muted">${m.duration} min</div><div class="price">${money(m.price)}</div></div></article>`).join('');
+  return `${f?`<section class="hero"><div><svg class="crest" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="none" stroke="#b08d3c" stroke-width="1.5"/><circle cx="32" cy="32" r="25" fill="none" stroke="#b08d3c" stroke-width=".8"/><path d="M14 40c4 8 12 12 18 12s14-4 18-12M14 24c4-8 12-12 18-12s14 4 18 12" fill="none" stroke="#b08d3c" stroke-width=".9"/><text x="32" y="39" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-style="italic" font-size="22" fill="#b08d3c">RC</text></svg><p class="kicker">Tonight's feature</p><h2>${esc(f.title)}</h2>
+  <p>${f.genres.map(g=>`<span class="tag" style="color:#d9c48a;border-color:#d9c48a">${esc(g)}</span>`).join('')} &nbsp;${f.duration} minutes</p>
+  <p>${esc(f.desc)}</p><p><button data-open="${f.id}">Reserve seats</button> &nbsp;<span class="price" style="color:#f3e2a5">${money(f.price)}</span></p></div>
+  <div class="frame dvd" data-id="${f.id}" tabindex="0"><div class="poster" ${posterStyle(f)}>${f.poster?'':esc(f.title)}</div></div></section>`:''}
+  <div class="divider"><span></span><h1>Now showing</h1><span></span></div>${msg()}
+  ${cards?`<div class="grid">${cards}</div>`:'<p>No movies yet. The admin can add the first one.</p>'}`;
+}
+function viewMovie(){
+  const m=db.movies.find(x=>x.id===current);if(!m)return viewCatalog();
+  const days=[...Array(5)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);const v=d.toISOString().slice(0,10);return `<option value="${v}">${d.toDateString()}</option>`}).join('');
+  return `<p><button class="alt" data-go="catalog">Back</button></p>${msg()}
+  <div class="detail"><div class="dvd"><div class="poster" ${posterStyle(m)}>${m.poster?'':esc(m.title)}</div></div>
+  <div class="panel"><h2>${esc(m.title)}</h2>${m.genres.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}
+  <p>${esc(m.desc)}</p><p><b>${m.duration} min</b> &nbsp; <span class="price">${money(m.price)}</span> per seat</p>
+  <div class="row"><div><label for="d">Date</label><select id="d">${days}</select></div>
+  <div><label for="t">Showtime</label><select id="t">${SLOTS.map(s=>`<option>${s}</option>`).join('')}</select></div></div>
+  <label for="q">Seats</label><select id="q">${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select>
+  <p>Total: <span class="price" id="tot">${money(m.price)}</span></p>
+  <button id="buy">${session?'Buy ticket':'Log in to buy'}</button></div></div>`;
+}
+function viewAuth(reg){
+  return `<div class="panel" style="max-width:420px;margin:auto"><h2>${reg?'Create account':'Log in'}</h2>${msg()}
+  ${reg?'<label for="n">Full name</label><input id="n" autocomplete="name">':''}
+  <label for="e">Email</label><input id="e" type="email" autocomplete="email">
+  <label for="p">Password</label><input id="p" type="password" autocomplete="${reg?'new-password':'current-password'}">
+  <p><button id="ok">${reg?'Create account':'Log in'}</button></p>
+  ${reg?'':'<p class="muted">Demo admin: admin@rewind.dz / admin123</p>'}</div>`;
+}
+function viewTickets(){
+  const mine=db.tickets.filter(t=>t.userId===session.id).reverse();
+  return `<h1>My tickets</h1>${msg()}${mine.length?mine.map(t=>`<div class="ticket"><div class="main"><h3>${esc(t.title)}</h3>
+  <div>${esc(t.date)} at ${esc(t.time)}</div><div>${t.qty} seat(s) &middot; ${money(t.total)}</div></div>
+  <div class="stub">ADMIT<br>${t.qty}<br>#${String(t.id).padStart(4,'0')}</div></div>`).join(''):'<p>No tickets yet. Choose a movie to book your first seat.</p>'}`;
+}
+function viewAdmin(){
+  const revenue=db.tickets.reduce((s,t)=>s+t.total,0),seats=db.tickets.reduce((s,t)=>s+t.qty,0);
+  return `<h1>Admin</h1>${msg()}
+  <div class="stats"><div class="stat"><b>${money(revenue)}</b>Revenue</div><div class="stat"><b>${seats}</b>Seats sold</div><div class="stat"><b>${db.movies.length}</b>Movies</div></div>
+  <div class="panel"><h2>Add a movie</h2>
+  <label for="mt">Title</label><input id="mt">
+  <div class="row"><div><label for="mp">Ticket price (DZD)</label><input id="mp" type="number" min="0"></div>
+  <div><label for="md">Duration (minutes)</label><input id="md" type="number" min="1"></div></div>
+  <label for="mg">Genres (separate with commas)</label><input id="mg" placeholder="Drama, Comedy">
+  <label for="mx">Short description</label><textarea id="mx" rows="3"></textarea>
+  <label for="mf">Poster picture</label><input id="mf" type="file" accept="image/*">
+  <label for="mu">Or paste an image link (from Google Images: right-click the picture, Copy image address)</label><input id="mu" placeholder="https://...">
+  <p><button id="add">Add movie</button></p></div>
+  <div class="panel" style="margin-top:24px"><h2>Movies</h2><div style="overflow-x:auto"><table><tr><th>Title</th><th>Price</th><th>Min</th><th></th></tr>
+  ${db.movies.map(m=>`<tr><td>${esc(m.title)}</td><td>${money(m.price)}</td><td>${m.duration}</td><td style="white-space:nowrap"><button class="alt" style="color:var(--ink);border-color:var(--ink)" data-pic="${m.id}">Poster</button> <button class="alt" style="color:var(--ink);border-color:var(--ink)" data-del="${m.id}">Delete</button></td></tr>`).join('')}</table></div></div>
+  <div class="panel" style="margin-top:24px"><h2>Sales</h2>${db.tickets.length?`<div style="overflow-x:auto"><table><tr><th>#</th><th>Movie</th><th>Client</th><th>Seats</th><th>Total</th></tr>
+  ${db.tickets.map(t=>`<tr><td>${t.id}</td><td>${esc(t.title)}</td><td>${esc(t.userName)}</td><td>${t.qty}</td><td>${money(t.total)}</td></tr>`).join('')}</table></div>`:'<p>No sales yet.</p>'}</div>`;
+}
+
+// ---------- Render + events ----------
+function render(){
+  renderNav();
+  const app=$('#app');
+  app.innerHTML={catalog:viewCatalog,movie:viewMovie,login:()=>viewAuth(false),register:()=>viewAuth(true),tickets:()=>session?viewTickets():viewAuth(false),admin:()=>session&&session.role==='admin'?viewAdmin():viewCatalog()}[view]();
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>go('movie',+b.dataset.open));
+  app.querySelectorAll('.dvd[data-id]').forEach(c=>{const o=()=>go('movie',+c.dataset.id);c.onclick=o;c.onkeydown=e=>{if(e.key==='Enter')o()}});
+  if(view==='movie')bindMovie();
+  if(view==='login'||view==='register')bindAuth();
+  if(view==='admin')bindAdmin();
+}
+function bindMovie(){
+  const m=db.movies.find(x=>x.id===current);if(!m)return;
+  const upd=()=>$('#tot').textContent=money(m.price*+$('#q').value);
+  $('#q').onchange=upd;
+  $('#buy').onclick=()=>{
+    if(!session){flash('Log in or create an account to buy a ticket.',true);view='login';render();return}
+    if(session.role==='admin'){flash('Admins cannot buy tickets. Use a client account.',true);return}
+    const qty=+$('#q').value;
+    db.tickets.push({id:db.nextTicket++,userId:session.id,userName:session.name,movieId:m.id,title:m.title,date:$('#d').value,time:$('#t').value,qty,total:m.price*qty});
+    save();view='tickets';flash('Ticket booked. Enjoy the show!');
+  };
+}
+function bindAuth(){
+  $('#ok').onclick=()=>{
+    const email=$('#e').value.trim().toLowerCase(),pass=$('#p').value;
+    if(view==='register'){
+      const name=$('#n').value.trim();
+      if(!name||!email||pass.length<6)return flash('Enter your name, an email and a password of at least 6 characters.',true);
+      if(db.users.some(u=>u.email===email))return flash('This email already has an account. Log in instead.',true);
+      const u={id:db.nextUser++,name,email,pass,role:'client'};db.users.push(u);save();
+      setSession(u);view='catalog';flash('Account created. You can now buy tickets.');
+    }else{
+      const u=db.users.find(u=>u.email===email&&u.pass===pass);
+      if(!u)return flash('Email or password is incorrect.',true);
+      setSession(u);view=u.role==='admin'?'admin':'catalog';render();
+    }
+  };
+}
+function setSession(u){session={id:u.id,name:u.name,role:u.role};sessionStorage.setItem('rewind_user',JSON.stringify(session))}
+function cleanUrl(u){u=(u||'').trim();if(!/^https?:\/\/\S+$/i.test(u))return '';return u.replace(/'/g,'%27').replace(/"/g,'%22').replace(/\(/g,'%28').replace(/\)/g,'%29')}
+function bindAdmin(){
+  document.querySelectorAll('[data-pic]').forEach(b=>b.onclick=()=>{
+    const u=cleanUrl(prompt('Paste the image link (https://...)'));
+    if(!u)return flash('No valid image link entered.',true);
+    const m=db.movies.find(x=>x.id===+b.dataset.pic);m.poster=u;save();flash('Poster updated.');
+  });
+  $('#add').onclick=async()=>{
+    const title=$('#mt').value.trim(),price=+$('#mp').value,duration=+$('#md').value;
+    const genres=$('#mg').value.split(',').map(s=>s.trim()).filter(Boolean),desc=$('#mx').value.trim();
+    if(!title||!price||!duration||!genres.length||!desc)return flash('Fill in every field: title, price, duration, genres and description.',true);
+    const f=$('#mf').files[0];let poster='';
+    if(f)poster=await shrink(f);
+    else if($('#mu').value.trim()){poster=cleanUrl($('#mu').value);if(!poster)return flash('That image link is not valid. It must start with https://',true)}
+    db.movies.push({id:db.nextMovie++,title,price,duration,genres,desc,poster});save();flash('Movie added.');
+  };
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    db.movies=db.movies.filter(m=>m.id!==+b.dataset.del);save();flash('Movie deleted.');
+  });
+}
+// Resize poster so it fits in localStorage
+function shrink(file){
+  return new Promise(res=>{
+    const r=new FileReader();
+    r.onload=()=>{const img=new Image();img.onload=()=>{
+      const w=400,h=Math.round(img.height*w/img.width),c=document.createElement('canvas');c.width=w;c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',.75))};img.src=r.result};
+    r.readAsDataURL(file);
+  });
+}
+render();
+</script>
+</body>
+</html>
